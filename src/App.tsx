@@ -4,12 +4,16 @@ import { POLITIES } from './data/polities';
 import { HISTORICAL_EVENTS } from './data/events';
 import { HISTORICAL_ROUTES } from './data/routes';
 import { HISTORICAL_ADMIN_REGIONS, HISTORICAL_CITIES } from './data/places';
+import { HISTORICAL_WATERWAYS } from './data/historicalRivers';
+import { DYNASTY_SUBDIVISIONS } from './data/subdivisions';
+import { HISTORICAL_FIGURES, HistoricalFigure } from './data/figures';
 import {
   HistoricalEvent,
   HistoricalRoute,
   LayerVisibility,
   Polity,
   SelectedItem,
+  ThemeMode,
 } from './types/history';
 import { HistoryMap } from './components/HistoryMap';
 import { TimelineBar } from './components/TimelineBar';
@@ -17,11 +21,15 @@ import { LayerControl } from './components/LayerControl';
 import { SearchBar } from './components/SearchBar';
 import { DetailDrawer } from './components/DetailDrawer';
 import { FeedbackModal } from './components/FeedbackModal';
+import { FigureJourneyPanel } from './components/FigureJourneyPanel';
+import { CompareView } from './components/CompareView';
 
 const INITIAL_LAYERS: LayerVisibility = {
   borders: true,
   labels: true,
   places: true,
+  subdivisions: true,
+  waterways: true,
   routes: true,
   capital: true,
   war: true,
@@ -115,6 +123,12 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [playSpeed, setPlaySpeed] = useState(1);
   const [isGlobe, setIsGlobe] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>('parchment');
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [figurePanelOpen, setFigurePanelOpen] = useState(false);
+  const [activeFigure, setActiveFigure] = useState<HistoricalFigure | null>(null);
+  const [figureStopIndex, setFigureStopIndex] = useState(0);
+  const [isWalkingFigure, setIsWalkingFigure] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true
   );
@@ -187,6 +201,43 @@ export default function App() {
       ),
     [currentEpoch.year]
   );
+
+  const epochWaterways = useMemo(
+    () =>
+      HISTORICAL_WATERWAYS.filter(
+        (w) => currentEpoch.year >= w.startYear && currentEpoch.year <= w.endYear
+      ),
+    [currentEpoch.year]
+  );
+
+  const epochSubdivisions = useMemo(
+    () =>
+      DYNASTY_SUBDIVISIONS.filter(
+        (s) => currentEpoch.year >= s.startYear && currentEpoch.year <= s.endYear
+      ),
+    [currentEpoch.year]
+  );
+
+  // Auto-walk timer for historical figure journey
+  useEffect(() => {
+    if (!isWalkingFigure || !activeFigure) return;
+    const timer = window.setInterval(() => {
+      setFigureStopIndex((prev) => {
+        if (prev >= activeFigure.stops.length - 1) {
+          setIsWalkingFigure(false);
+          return prev;
+        }
+        const next = prev + 1;
+        setFlyTarget((f) => ({
+          coords: activeFigure.stops[next].coords,
+          zoom: 5.0,
+          seq: (f?.seq ?? 0) + 1,
+        }));
+        return next;
+      });
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [isWalkingFigure, activeFigure]);
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -277,21 +328,57 @@ export default function App() {
     [handleFlyTo]
   );
 
+  const handleSelectFigure = useCallback(
+    (fig: HistoricalFigure) => {
+      setIsPlaying(false);
+      setIsWalkingFigure(false);
+      setActiveFigure(fig);
+      setFigureStopIndex(0);
+      const targetEpochIdx = EPOCHS.findIndex((e) => e.year === fig.epochYear);
+      if (targetEpochIdx >= 0) setEpochIndex(targetEpochIdx);
+      if (fig.stops[0]) {
+        handleFlyTo(fig.stops[0].coords, 4.8);
+      }
+    },
+    [handleFlyTo]
+  );
+
+  const handleSelectFigureStop = useCallback(
+    (idx: number) => {
+      setIsWalkingFigure(false);
+      setFigureStopIndex(idx);
+      if (activeFigure?.stops[idx]) {
+        handleFlyTo(activeFigure.stops[idx].coords, 5.1);
+      }
+    },
+    [activeFigure, handleFlyTo]
+  );
+
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#cddce2]">
+    <main
+      className={`relative h-screen w-screen overflow-hidden ${
+        theme === 'dark' ? 'bg-[#111922]' : 'bg-[#cddce2]'
+      }`}
+    >
       <HistoryMap
         epoch={currentEpoch}
         events={epochEvents}
         routes={epochRoutes}
         adminRegions={epochAdminRegions}
         ancientCities={epochAncientCities}
+        waterways={epochWaterways}
+        subdivisions={epochSubdivisions}
+        activeFigure={figurePanelOpen ? activeFigure : null}
+        figureStopIndex={figureStopIndex}
         layers={layers}
         isGlobe={isGlobe}
+        theme={theme}
         selected={selected}
         flyTarget={flyTarget}
         onSelectPolity={handleSelectPolity}
         onSelectEvent={handleSelectEvent}
         onSelectRoute={handleSelectRoute}
+        onSelectFigureStop={handleSelectFigureStop}
       />
 
       <SearchBar
@@ -306,11 +393,51 @@ export default function App() {
       <LayerControl
         layers={layers}
         isGlobe={isGlobe}
+        theme={theme}
+        figureModeOpen={figurePanelOpen}
         onToggleLayer={handleToggleLayer}
         onToggleGlobe={() => setIsGlobe((v) => !v)}
+        onToggleTheme={() => setTheme((t) => (t === 'parchment' ? 'dark' : 'parchment'))}
+        onToggleFigureMode={() => {
+          setFigurePanelOpen((open) => {
+            const next = !open;
+            if (next && !activeFigure) {
+              handleSelectFigure(HISTORICAL_FIGURES[0]);
+            } else if (!next) {
+              setIsWalkingFigure(false);
+            }
+            return next;
+          });
+        }}
+        onOpenCompare={() => {
+          setIsPlaying(false);
+          setCompareOpen(true);
+        }}
         onFocusChina={() => handleFlyTo([104.5, 34.5], 3.6)}
         onFocusWorld={() => handleFlyTo([62, 30], 1.9)}
       />
+
+      {figurePanelOpen && (
+        <FigureJourneyPanel
+          figures={HISTORICAL_FIGURES}
+          activeFigure={activeFigure}
+          stopIndex={figureStopIndex}
+          isWalking={isWalkingFigure}
+          theme={theme}
+          onSelectFigure={handleSelectFigure}
+          onSelectStop={handleSelectFigureStop}
+          onToggleWalk={() => {
+            if (activeFigure && figureStopIndex >= activeFigure.stops.length - 1) {
+              setFigureStopIndex(0);
+            }
+            setIsWalkingFigure((v) => !v);
+          }}
+          onClose={() => {
+            setIsWalkingFigure(false);
+            setFigurePanelOpen(false);
+          }}
+        />
+      )}
 
       <DetailDrawer
         open={drawerOpen}
@@ -374,6 +501,16 @@ export default function App() {
         selected={selected}
         onClose={() => setFeedbackOpen(false)}
       />
+
+      {compareOpen && (
+        <CompareView
+          epochs={EPOCHS}
+          initialLeftIndex={epochIndex}
+          initialRightIndex={epochIndex === 16 ? 4 : 16}
+          theme={theme}
+          onClose={() => setCompareOpen(false)}
+        />
+      )}
 
       {toastMsg && (
         <div className="pointer-events-none fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-full bg-[#2c241b] px-4 py-1.5 font-sans-ui text-xs text-[#faf6ec] shadow-lg">

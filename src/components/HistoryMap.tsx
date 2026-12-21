@@ -7,10 +7,14 @@ import {
   LayerVisibility,
   Polity,
   SelectedItem,
+  ThemeMode,
 } from '../types/history';
 import { resolvePolity } from '../data/polities';
 import { GEO_LABELS, buildGraticuleGeoJSON } from '../data/geography';
 import { HistoricalAdminRegion, HistoricalCity } from '../data/places';
+import { HistoricalWaterway } from '../data/historicalRivers';
+import { SubdivisionLine } from '../data/subdivisions';
+import { HistoricalFigure } from '../data/figures';
 
 interface HistoryMapProps {
   epoch: Epoch;
@@ -18,13 +22,19 @@ interface HistoryMapProps {
   routes: HistoricalRoute[];
   adminRegions: HistoricalAdminRegion[];
   ancientCities: HistoricalCity[];
+  waterways: HistoricalWaterway[];
+  subdivisions: SubdivisionLine[];
+  activeFigure: HistoricalFigure | null;
+  figureStopIndex: number;
   layers: LayerVisibility;
   isGlobe: boolean;
+  theme: ThemeMode;
   selected: SelectedItem | null;
   flyTarget: { coords: [number, number]; zoom?: number; seq: number } | null;
   onSelectPolity: (polity: Polity, rawName?: string, coords?: [number, number]) => void;
   onSelectEvent: (event: HistoricalEvent) => void;
   onSelectRoute: (route: HistoricalRoute) => void;
+  onSelectFigureStop: (index: number) => void;
 }
 
 interface GeoJSONFeature {
@@ -103,13 +113,19 @@ export function HistoryMap({
   routes,
   adminRegions,
   ancientCities,
+  waterways,
+  subdivisions,
+  activeFigure,
+  figureStopIndex,
   layers,
   isGlobe,
+  theme,
   selected,
   flyTarget,
   onSelectPolity,
   onSelectEvent,
   onSelectRoute,
+  onSelectFigureStop,
 }: HistoryMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -120,6 +136,7 @@ export function HistoryMap({
   const labelMarkersRef = useRef<maplibregl.Marker[]>([]);
   const geoMarkersRef = useRef<{ marker: maplibregl.Marker; minZoom: number; el: HTMLElement }[]>([]);
   const placeMarkersRef = useRef<{ marker: maplibregl.Marker; minZoom: number; el: HTMLElement }[]>([]);
+  const figureMarkersRef = useRef<maplibregl.Marker[]>([]);
   const hoverPopupRef = useRef<maplibregl.Popup | null>(null);
   const borderCacheRef = useRef<Map<string, GeoJSONCollection>>(new Map());
   const [currentLabels, setCurrentLabels] = useState<
@@ -168,7 +185,19 @@ export function HistoryMap({
             type: 'geojson',
             data: { type: 'FeatureCollection', features: [] },
           },
+          subdivisions: {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: [] },
+          },
+          waterways: {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: [] },
+          },
           routes: {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: [] },
+          },
+          figureRoute: {
             type: 'geojson',
             data: { type: 'FeatureCollection', features: [] },
           },
@@ -263,6 +292,40 @@ export function HistoryMap({
             },
           },
           {
+            id: 'subdivisions-line',
+            type: 'line',
+            source: 'subdivisions',
+            minzoom: 2.8,
+            paint: {
+              'line-color': '#7c2d12',
+              'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.85, 6, 1.4],
+              'line-dasharray': [4, 3],
+              'line-opacity': 0.55,
+            },
+          },
+          {
+            id: 'waterways-casing',
+            type: 'line',
+            source: 'waterways',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#faf6ec',
+              'line-width': 4.8,
+              'line-opacity': 0.6,
+            },
+          },
+          {
+            id: 'waterways-line',
+            type: 'line',
+            source: 'waterways',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': ['coalesce', ['get', 'color'], '#c28b2c'],
+              'line-width': 2.8,
+              'line-opacity': 0.9,
+            },
+          },
+          {
             id: 'routes-casing',
             type: 'line',
             source: 'routes',
@@ -288,6 +351,27 @@ export function HistoryMap({
               'line-color': ['coalesce', ['get', 'color'], '#b45309'],
               'line-width': 2.6,
               'line-dasharray': [2.5, 1.6],
+            },
+          },
+          {
+            id: 'figure-route-casing',
+            type: 'line',
+            source: 'figureRoute',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': '#faf6ec',
+              'line-width': 6,
+              'line-opacity': 0.9,
+            },
+          },
+          {
+            id: 'figure-route-line',
+            type: 'line',
+            source: 'figureRoute',
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: {
+              'line-color': ['coalesce', ['get', 'color'], '#b83b2a'],
+              'line-width': 3.4,
             },
           },
         ],
@@ -403,6 +487,29 @@ export function HistoryMap({
       onSelectPolityRef.current(polityObj, rawName, [e.lngLat.lng, e.lngLat.lat]);
     });
 
+    // Hover tooltip for historical waterways (Yellow River courses & Sui-Tang Canal)
+    map.on('mousemove', 'waterways-line', (e) => {
+      const feat = e.features?.[0];
+      if (!feat?.properties) return;
+      map.getCanvas().style.cursor = 'pointer';
+      const wName = String(feat.properties.nameZh || '');
+      const wSum = String(feat.properties.summary || '');
+      if (!wName) return;
+      popup
+        .setLngLat(e.lngLat)
+        .setHTML(
+          `<div style="font-family:'Songti SC',serif;max-width:240px;">
+            <div style="font-weight:700;font-size:12px;color:#92400e;">${wName}</div>
+            <div style="font-size:10.5px;color:#4a3a28;font-family:sans-serif;margin-top:3px;line-height:1.4;">${wSum}</div>
+          </div>`
+        )
+        .addTo(map);
+    });
+    map.on('mouseleave', 'waterways-line', () => {
+      map.getCanvas().style.cursor = '';
+      popup.remove();
+    });
+
     // Hover & click interaction for routes
     map.on('mousemove', 'routes-line', (e) => {
       const feat = e.features?.[0];
@@ -440,6 +547,8 @@ export function HistoryMap({
       geoMarkersRef.current = [];
       placeMarkersRef.current.forEach((p) => p.marker.remove());
       placeMarkersRef.current = [];
+      figureMarkersRef.current.forEach((f) => f.remove());
+      figureMarkersRef.current = [];
       popup.remove();
       map.remove();
       mapRef.current = null;
@@ -456,6 +565,29 @@ export function HistoryMap({
       // Fallback gracefully if projection switch is unavailable
     }
   }, [isGlobe, mapReady]);
+
+  // 2b. Live theme switch (parchment light vs dark black-gold museum)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const isDark = theme === 'dark';
+
+    map.setPaintProperty('ocean-bg', 'background-color', isDark ? '#111922' : '#cddce2');
+    map.setPaintProperty('land-fill', 'fill-color', isDark ? '#1e242c' : '#efe6d2');
+    map.setPaintProperty('land-coastline', 'line-color', isDark ? '#4a4338' : '#bba88a');
+    map.setPaintProperty('rivers-line', 'line-color', isDark ? '#2d4a5c' : '#98b9c5');
+    map.setPaintProperty('lakes-fill', 'fill-color', isDark ? '#14202b' : '#c7d8df');
+    map.setPaintProperty('graticule-line', 'line-color', isDark ? '#6b5e46' : '#8aa3ad');
+    map.setPaintProperty('subdivisions-line', 'line-color', isDark ? '#e6c88a' : '#7c2d12');
+    map.setPaintProperty('waterways-casing', 'line-color', isDark ? '#171c22' : '#faf6ec');
+    map.setPaintProperty('routes-casing', 'line-color', isDark ? '#171c22' : '#faf6ec');
+    map.setPaintProperty('borders-outline', 'line-color', [
+      'case',
+      ['boolean', ['get', 'isChina'], false],
+      isDark ? '#f3c969' : '#6b2116',
+      isDark ? '#8b7b63' : '#6c5842',
+    ]);
+  }, [theme, mapReady]);
 
   // 3. Load and enrich borders GeoJSON whenever epoch changes
   useEffect(() => {
@@ -559,19 +691,145 @@ export function HistoryMap({
     });
   }, [routes, mapReady]);
 
+  // 4b. Update historical waterways (Yellow River courses & Sui-Tang Grand Canal)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const source = map.getSource('waterways') as maplibregl.GeoJSONSource | undefined;
+    if (!source) return;
+
+    source.setData({
+      type: 'FeatureCollection',
+      features: waterways.map((w) => ({
+        type: 'Feature' as const,
+        properties: {
+          id: w.id,
+          nameZh: w.nameZh,
+          summary: w.summary,
+          color: w.color,
+        },
+        geometry: {
+          type: 'MultiLineString' as const,
+          coordinates: w.coordinates,
+        },
+      })),
+    });
+  }, [waterways, mapReady]);
+
+  // 4c. Update dynasty internal subdivisions
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    const source = map.getSource('subdivisions') as maplibregl.GeoJSONSource | undefined;
+    if (!source) return;
+
+    source.setData({
+      type: 'FeatureCollection',
+      features: subdivisions.map((s) => ({
+        type: 'Feature' as const,
+        properties: { id: s.id, name: s.name },
+        geometry: {
+          type: 'LineString' as const,
+          coordinates: s.coordinates,
+        },
+      })),
+    });
+  }, [subdivisions, mapReady]);
+
+  // 4d. Update active historical figure journey line & numbered markers
+  useEffect(() => {
+    const map = mapRef.current;
+    figureMarkersRef.current.forEach((m) => m.remove());
+    figureMarkersRef.current = [];
+    if (!map || !mapReady) return;
+
+    const source = map.getSource('figureRoute') as maplibregl.GeoJSONSource | undefined;
+    if (!activeFigure) {
+      source?.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+
+    source?.setData({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { color: activeFigure.color },
+          geometry: {
+            type: 'LineString',
+            coordinates: activeFigure.stops.map((s) => s.coords),
+          },
+        },
+      ],
+    });
+
+    const created: maplibregl.Marker[] = [];
+    activeFigure.stops.forEach((stop, idx) => {
+      const isCurrent = idx === figureStopIndex;
+      const outer = document.createElement('div');
+      outer.className = isCurrent ? 'z-30' : 'z-20 hover:z-30';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className =
+        'flex items-center gap-1 rounded-full px-2 py-0.5 shadow-lg transition-transform duration-150 hover:scale-110 focus:outline-none';
+      btn.style.backgroundColor = isCurrent ? activeFigure.color : '#faf6ec';
+      btn.style.border = `2px solid ${activeFigure.color}`;
+      btn.style.color = isCurrent ? '#ffffff' : '#2c241b';
+      btn.style.cursor = 'pointer';
+
+      const num = document.createElement('span');
+      num.className = 'flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold';
+      num.style.backgroundColor = isCurrent ? 'rgba(255,255,255,0.22)' : activeFigure.color;
+      num.style.color = '#ffffff';
+      num.textContent = String(idx + 1);
+
+      const lbl = document.createElement('span');
+      lbl.className = 'whitespace-nowrap font-serif-title text-[11px] font-bold';
+      lbl.textContent = stop.placeZh;
+
+      btn.appendChild(num);
+      btn.appendChild(lbl);
+      outer.appendChild(btn);
+
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onSelectFigureStop(idx);
+      });
+
+      const marker = new maplibregl.Marker({ element: outer, anchor: 'center' })
+        .setLngLat(stop.coords)
+        .addTo(map);
+      created.push(marker);
+    });
+    figureMarkersRef.current = created;
+
+    return () => {
+      created.forEach((m) => m.remove());
+    };
+  }, [activeFigure, figureStopIndex, mapReady, onSelectFigureStop]);
+
   // 5. Update layer visibility
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
     const borderVis = layers.borders ? 'visible' : 'none';
     const routeVis = layers.routes ? 'visible' : 'none';
+    const waterVis = layers.waterways ? 'visible' : 'none';
+    const subVis = layers.subdivisions ? 'visible' : 'none';
 
     if (map.getLayer('borders-fill')) map.setLayoutProperty('borders-fill', 'visibility', borderVis);
     if (map.getLayer('borders-outline'))
       map.setLayoutProperty('borders-outline', 'visibility', borderVis);
     if (map.getLayer('routes-casing')) map.setLayoutProperty('routes-casing', 'visibility', routeVis);
     if (map.getLayer('routes-line')) map.setLayoutProperty('routes-line', 'visibility', routeVis);
-  }, [layers.borders, layers.routes, mapReady]);
+    if (map.getLayer('waterways-casing'))
+      map.setLayoutProperty('waterways-casing', 'visibility', waterVis);
+    if (map.getLayer('waterways-line'))
+      map.setLayoutProperty('waterways-line', 'visibility', waterVis);
+    if (map.getLayer('subdivisions-line'))
+      map.setLayoutProperty('subdivisions-line', 'visibility', subVis);
+  }, [layers.borders, layers.routes, layers.waterways, layers.subdivisions, mapReady]);
 
   // 6. Render crisp Chinese polity labels via lightweight DOM markers
   useEffect(() => {

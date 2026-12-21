@@ -87,10 +87,14 @@ export interface HistoricalRoute {
   sources?: DataSourceRef[];
 }
 
+export type ThemeMode = 'parchment' | 'dark';
+
 export interface LayerVisibility {
   borders: boolean;
   labels: boolean;
   places: boolean;
+  subdivisions: boolean;
+  waterways: boolean;
   war: boolean;
   politics: boolean;
   culture: boolean;
