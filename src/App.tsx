@@ -356,7 +356,7 @@ export default function App() {
 
   return (
     <main
-      className={`relative h-screen w-screen overflow-hidden ${
+      className={`relative h-dvh w-screen overflow-hidden ${
         theme === 'dark' ? 'bg-[#111922]' : 'bg-[#cddce2]'
       }`}
     >

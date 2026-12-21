@@ -29,9 +29,9 @@ export function FigureJourneyPanel({
   const currentStop = activeFigure ? activeFigure.stops[stopIndex] : null;
 
   return (
-    <div className="pointer-events-auto fixed left-3 top-[130px] z-20 w-[310px] font-sans-ui sm:left-5 sm:w-[340px]">
+    <div className="pointer-events-auto fixed inset-x-3 top-[108px] z-20 font-sans-ui sm:inset-x-auto sm:left-5 sm:top-[130px] sm:w-[340px]">
       <div
-        className={`rounded-2xl border p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.22)] backdrop-blur-md ${
+        className={`max-h-[42dvh] overflow-y-auto rounded-2xl border p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.22)] backdrop-blur-md sm:max-h-none ${
           isDark
             ? 'border-[#d4a853]/30 bg-[#171c22]/94 text-[#efe6d2]'
             : 'border-[#8b6c48]/35 bg-[#faf6ec]/95 text-[#2c241b]'

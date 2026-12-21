@@ -248,7 +248,7 @@ export function CompareView({
             </select>
           </div>
           <div
-            className={`pointer-events-none absolute bottom-3 left-3 right-3 rounded-xl border px-3 py-2 text-xs backdrop-blur-md ${
+            className={`pointer-events-none absolute bottom-3 left-3 right-3 hidden rounded-xl border px-3 py-2 text-xs backdrop-blur-md sm:block ${
               isDark
                 ? 'border-[#d4a853]/20 bg-[#171c22]/85 text-[#d7cbb5]'
                 : 'border-[#8b6c48]/25 bg-[#faf6ec]/88 text-[#4a3a28]'
@@ -285,7 +285,7 @@ export function CompareView({
             </select>
           </div>
           <div
-            className={`pointer-events-none absolute bottom-3 left-3 right-3 rounded-xl border px-3 py-2 text-xs backdrop-blur-md ${
+            className={`pointer-events-none absolute bottom-3 left-3 right-3 hidden rounded-xl border px-3 py-2 text-xs backdrop-blur-md sm:block ${
               isDark
                 ? 'border-[#d4a853]/20 bg-[#171c22]/85 text-[#d7cbb5]'
                 : 'border-[#8b6c48]/25 bg-[#faf6ec]/88 text-[#4a3a28]'

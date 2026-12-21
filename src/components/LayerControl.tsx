@@ -76,9 +76,9 @@ export function LayerControl({
   const btnHover = isDark ? 'hover:bg-white/10' : 'hover:bg-[#efe6d2]';
 
   return (
-    <div className="pointer-events-auto fixed right-3 top-3 z-20 flex flex-col items-end gap-2 font-sans-ui sm:right-5 sm:top-4">
+    <div className="pointer-events-auto fixed right-3 top-[60px] z-20 flex flex-col items-end gap-2 font-sans-ui sm:right-5 sm:top-4">
       <div
-        className={`flex flex-wrap items-center gap-1 rounded-xl border p-1.5 shadow-[0_6px_24px_rgba(44,36,27,0.16)] backdrop-blur-md ${barCls}`}
+        className={`flex items-center gap-1 rounded-xl border p-1 shadow-[0_6px_24px_rgba(44,36,27,0.16)] backdrop-blur-md sm:p-1.5 ${barCls}`}
       >
         <button
           type="button"

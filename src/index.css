@@ -57,3 +57,19 @@
   bottom: 148px !important;
   left: 10px !important;
 }
+
+/* Mobile users pinch-to-zoom; hide +/- buttons on small screens to save space */
+@media (max-width: 639px) {
+  .maplibregl-ctrl-bottom-left {
+    display: none !important;
+  }
+}
+
+/* Hide scrollbars cleanly on touch horizontal tracks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

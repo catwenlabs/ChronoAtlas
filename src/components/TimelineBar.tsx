@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { Epoch } from '../types/history';
 
@@ -22,12 +23,22 @@ export function TimelineBar({
 }: TimelineBarProps) {
   const current = epochs[currentIndex];
   const progressPct = epochs.length > 1 ? (currentIndex / (epochs.length - 1)) * 100 : 0;
+  const activeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  // Keep active dynasty centered on horizontal touch scrollbars (mobile)
+  useEffect(() => {
+    activeBtnRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      inline: 'center',
+      block: 'nearest',
+    });
+  }, [currentIndex]);
 
   return (
-    <div className="pointer-events-auto fixed inset-x-0 bottom-0 z-20 px-3 pb-3 sm:px-5 sm:pb-4">
-      <div className="mx-auto max-w-6xl rounded-2xl border border-[#8b6c48]/30 bg-[#faf6ec]/92 px-4 py-3 shadow-[0_10px_35px_rgba(44,36,27,0.18)] backdrop-blur-md">
+    <div className="pointer-events-auto fixed inset-x-0 bottom-0 z-20 px-2.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] sm:px-5 sm:pb-4">
+      <div className="mx-auto max-w-6xl rounded-2xl border border-[#8b6c48]/30 bg-[#faf6ec]/92 px-3 py-2 shadow-[0_10px_35px_rgba(44,36,27,0.18)] backdrop-blur-md sm:px-4 sm:py-3">
         {/* Top row: current era info + playback controls */}
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-1.5 flex items-center justify-between gap-2 sm:mb-2.5">
           <div className="flex items-center gap-2.5">
             <span className="rounded-md bg-[#b83b2a] px-2.5 py-0.5 font-serif-title text-sm font-semibold tracking-wider text-[#faf6ec] shadow-xs">
               {current.dynastyShort}
@@ -92,7 +103,7 @@ export function TimelineBar({
         </div>
 
         {/* Interactive Dynasty Timeline Track */}
-        <div className="relative overflow-x-auto pb-1 pt-1">
+        <div className="no-scrollbar relative overflow-x-auto pb-0.5 pt-1">
           <div className="relative min-w-[1040px]">
             {/* Base track line: passes dead-center through the h-5 (20px) dot row and connects first-dot center to last-dot center */}
             <div
@@ -118,6 +129,7 @@ export function TimelineBar({
                 return (
                   <button
                     key={ep.year}
+                    ref={isActive ? activeBtnRef : null}
                     type="button"
                     onClick={() => onSelectIndex(idx)}
                     className="group flex flex-1 flex-col items-center focus:outline-none"

@@ -56,9 +56,9 @@ export function SearchBar({
   }, [query, polities, events, routes]);
 
   return (
-    <div className="pointer-events-auto fixed left-3 top-3 z-20 flex flex-col gap-2 sm:left-5 sm:top-4">
-      <div className="flex items-center gap-3 rounded-xl border border-[#8b6c48]/30 bg-[#faf6ec]/92 px-3.5 py-2 shadow-[0_6px_24px_rgba(44,36,27,0.14)] backdrop-blur-md">
-        <div className="flex items-center gap-2 border-r border-[#8b6c48]/25 pr-3">
+    <div className="pointer-events-auto fixed inset-x-3 top-3 z-20 flex flex-col gap-2 sm:inset-x-auto sm:left-5 sm:top-4">
+      <div className="flex items-center gap-2.5 rounded-xl border border-[#8b6c48]/30 bg-[#faf6ec]/92 px-3 py-2 shadow-[0_6px_24px_rgba(44,36,27,0.14)] backdrop-blur-md sm:gap-3 sm:px-3.5">
+        <div className="flex shrink-0 items-center gap-2 border-r border-[#8b6c48]/25 pr-2.5 sm:pr-3">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#b83b2a] font-serif-title text-sm font-bold text-[#faf6ec] shadow-xs">
             史
           </div>
@@ -66,12 +66,14 @@ export function SearchBar({
             <div className="font-serif-title text-sm font-bold tracking-wider text-[#2c241b]">
               舆图纪年
             </div>
-            <div className="font-sans-ui text-[10px] text-[#7c5c3b]">中国与世界历史地图</div>
+            <div className="hidden font-sans-ui text-[10px] text-[#7c5c3b] sm:block">
+              ChronoAtlas
+            </div>
           </div>
         </div>
 
-        <div className="relative flex w-44 items-center sm:w-56">
-          <Search className="pointer-events-none h-3.5 w-3.5 text-[#8b775e]" />
+        <div className="relative flex min-w-0 flex-1 items-center sm:w-56 sm:flex-none">
+          <Search className="pointer-events-none h-3.5 w-3.5 shrink-0 text-[#8b775e]" />
           <input
             type="text"
             value={query}
@@ -94,7 +96,7 @@ export function SearchBar({
       </div>
 
       {focused && query.trim() && (
-        <div className="max-h-80 w-80 overflow-y-auto rounded-xl border border-[#8b6c48]/30 bg-[#faf6ec]/96 p-1.5 font-sans-ui shadow-[0_12px_32px_rgba(44,36,27,0.2)] backdrop-blur-md sm:w-96">
+        <div className="max-h-72 w-full overflow-y-auto rounded-xl border border-[#8b6c48]/30 bg-[#faf6ec]/96 p-1.5 font-sans-ui shadow-[0_12px_32px_rgba(44,36,27,0.2)] backdrop-blur-md sm:max-h-80 sm:w-96">
           {results.length === 0 ? (
             <div className="px-3 py-4 text-center text-xs text-[#8b775e]">
               未找到与“{query}”相关的朝代或事件
