@@ -1,0 +1,46 @@
+# ============================================
+# Production Docker Compose for ChronoAtlas
+# ============================================
+# Joins the existing Traefik v3 gateway network (ai-agent_traefik-proxy).
+#
+# Domain (default DOMAIN=nasa.org.cn):
+#   - https://chronoatlas.nasa.org.cn
+# ============================================
+
+services:
+  chronoatlas:
+    image: ghcr.io/catwenlabs/chronoatlas:latest
+    container_name: chronoatlas
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 32M
+    logging:
+      driver: json-file
+      options:
+        max-size: '5m'
+        max-file: '3'
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - traefik-proxy
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.docker.network=ai-agent_traefik-proxy'
+      - 'traefik.http.routers.chronoatlas.rule=Host(`chronoatlas.${DOMAIN:-nasa.org.cn}`)'
+      - 'traefik.http.routers.chronoatlas.entrypoints=web'
+      - 'traefik.http.routers.chronoatlas-secure.rule=Host(`chronoatlas.${DOMAIN:-nasa.org.cn}`)'
+      - 'traefik.http.routers.chronoatlas-secure.entrypoints=websecure'
+      - 'traefik.http.routers.chronoatlas-secure.tls=true'
+      - 'traefik.http.routers.chronoatlas-secure.tls.certresolver=letsencrypt'
+      - 'traefik.http.services.chronoatlas.loadbalancer.server.port=80'
+      - 'traefik.http.services.chronoatlas.loadbalancer.healthcheck.path=/health'
+      - 'traefik.http.services.chronoatlas.loadbalancer.healthcheck.interval=30s'
+
+networks:
+  traefik-proxy:
+    external: true
+    name: ai-agent_traefik-proxy
