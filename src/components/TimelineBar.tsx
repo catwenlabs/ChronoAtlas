@@ -10,6 +10,8 @@ interface TimelineBarProps {
   onSelectIndex: (index: number) => void;
   onTogglePlay: () => void;
   onChangeSpeed: (speed: number) => void;
+  showIcpFiling?: boolean;
+  onOpenDisclaimer?: () => void;
 }
 
 export function TimelineBar({
@@ -20,6 +22,8 @@ export function TimelineBar({
   onSelectIndex,
   onTogglePlay,
   onChangeSpeed,
+  showIcpFiling,
+  onOpenDisclaimer,
 }: TimelineBarProps) {
   const current = epochs[currentIndex];
   const progressPct = epochs.length > 1 ? (currentIndex / (epochs.length - 1)) * 100 : 0;
@@ -162,6 +166,32 @@ export function TimelineBar({
               })}
             </div>
           </div>
+        </div>
+
+        {/* Mobile-only compact disclaimer + ICP footer inside TimelineBar (zero overlap with top controls) */}
+        <div className="mt-1.5 flex items-center justify-center gap-2 border-t border-[#8b6c48]/15 pt-1 font-sans-ui text-[10px] text-[#7c6953] md:hidden">
+          {onOpenDisclaimer && (
+            <button
+              type="button"
+              onClick={onOpenDisclaimer}
+              className="transition hover:text-[#2c241b]"
+            >
+              ⓘ 历史示意 · 非标准地图声明
+            </button>
+          )}
+          {showIcpFiling && (
+            <>
+              <span className="text-[#8b6c48]/35">|</span>
+              <a
+                href="https://beian.miit.gov.cn/"
+                target="_blank"
+                rel="noreferrer"
+                className="transition hover:text-[#2c241b]"
+              >
+                豫ICP备16006678号
+              </a>
+            </>
+          )}
         </div>
       </div>
     </div>

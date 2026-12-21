@@ -135,7 +135,7 @@ export function DetailDrawer({
   return (
     <>
       {/* Mobile bottom-sheet toggle pill (visible on < md) */}
-      <div className="pointer-events-auto fixed bottom-[120px] left-1/2 z-20 -translate-x-1/2 md:hidden">
+      <div className="pointer-events-auto fixed bottom-[142px] left-1/2 z-20 -translate-x-1/2 md:hidden">
         <button
           type="button"
           onClick={onToggleOpen}
@@ -147,7 +147,7 @@ export function DetailDrawer({
       </div>
 
       {/* Responsive Container: Mobile bottom sheet / Desktop right drawer */}
-      <div className="pointer-events-none fixed inset-x-2.5 bottom-[154px] z-10 flex items-end justify-center md:inset-x-auto md:bottom-[156px] md:right-5 md:top-[68px] md:items-start md:justify-end">
+      <div className="pointer-events-none fixed inset-x-2.5 bottom-[176px] z-10 flex items-end justify-center md:inset-x-auto md:bottom-[156px] md:right-5 md:top-[68px] md:items-start md:justify-end">
         {/* Desktop collapse/expand handle */}
         <button
           type="button"

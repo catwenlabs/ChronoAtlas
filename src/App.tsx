@@ -462,9 +462,9 @@ export default function App() {
         onOpenFeedback={() => setFeedbackOpen(true)}
       />
 
-      {/* Top-left compact map legend + clickable academic disclaimer */}
-      <div className="pointer-events-none fixed left-3 top-[66px] z-10 flex flex-col items-start gap-1 font-sans-ui sm:left-5 sm:top-[70px]">
-        <div className="hidden items-center gap-2.5 rounded-lg border border-[#8b6c48]/25 bg-[#faf6ec]/88 px-2.5 py-1 text-[10px] text-[#4a3a28] shadow-xs backdrop-blur-sm md:flex">
+      {/* Top-left compact map legend + clickable academic disclaimer (desktop only; mobile renders inside TimelineBar footer) */}
+      <div className="pointer-events-none fixed left-3 top-[66px] z-10 hidden flex-col items-start gap-1 font-sans-ui sm:left-5 sm:top-[70px] md:flex">
+        <div className="flex items-center gap-2.5 rounded-lg border border-[#8b6c48]/25 bg-[#faf6ec]/88 px-2.5 py-1 text-[10px] text-[#4a3a28] shadow-xs backdrop-blur-sm">
           <span>🏛️ 古都</span>
           <span>⚔️ 战役</span>
           <span>👑 政治</span>
@@ -481,10 +481,7 @@ export default function App() {
             onClick={() => setDisclaimerOpen(true)}
             className="rounded-md border border-[#8b6c48]/20 bg-[#faf6ec]/82 px-2 py-0.5 text-[10px] text-[#6d5b47] backdrop-blur-xs transition hover:border-[#8b6c48]/45 hover:text-[#2c241b]"
           >
-            <span className="hidden md:inline">
-              历史政权疆域示意 · 非标准测绘地图，不代表现代国界 · ⓘ 免责与数据声明
-            </span>
-            <span className="md:hidden">ⓘ 历史示意 · 非标准地图声明</span>
+            历史政权疆域示意 · 非标准测绘地图，不代表现代国界 · ⓘ 免责与数据声明
           </button>
           {showIcpFiling && (
             <a
@@ -504,6 +501,8 @@ export default function App() {
         currentIndex={epochIndex}
         isPlaying={isPlaying}
         playSpeed={playSpeed}
+        showIcpFiling={showIcpFiling}
+        onOpenDisclaimer={() => setDisclaimerOpen(true)}
         onSelectIndex={(idx) => {
           setIsPlaying(false);
           setEpochIndex(idx);
