@@ -2,10 +2,11 @@ import { Info, X } from 'lucide-react';
 
 interface DisclaimerModalProps {
   open: boolean;
+  showIcpFiling: boolean;
   onClose: () => void;
 }
 
-export function DisclaimerModal({ open, onClose }: DisclaimerModalProps) {
+export function DisclaimerModal({ open, showIcpFiling, onClose }: DisclaimerModalProps) {
   if (!open) return null;
 
   return (
@@ -86,17 +87,19 @@ export function DisclaimerModal({ open, onClose }: DisclaimerModalProps) {
           <p className="text-[#6d5b47]">
             如发现史实、地名或标注疏漏，欢迎点击右侧详情面板中的「纠错反馈」提交指正。
           </p>
-          <p className="border-t border-[#8b6c48]/15 pt-2 text-[11px] text-[#6d5b47]">
-            网站备案：
-            <a
-              href="https://beian.miit.gov.cn/"
-              target="_blank"
-              rel="noreferrer"
-              className="underline decoration-[#8b6c48]/50 hover:text-[#9a3412]"
-            >
-              豫ICP备16006678号
-            </a>
-          </p>
+          {showIcpFiling && (
+            <p className="border-t border-[#8b6c48]/15 pt-2 text-[11px] text-[#6d5b47]">
+              网站备案：
+              <a
+                href="https://beian.miit.gov.cn/"
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-[#8b6c48]/50 hover:text-[#9a3412]"
+              >
+                豫ICP备16006678号
+              </a>
+            </p>
+          )}
         </div>
 
         <div className="mt-4 flex justify-end">

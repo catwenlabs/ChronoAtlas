@@ -142,6 +142,8 @@ export default function App() {
   } | null>(initial.initialFly);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+  const showIcpFiling =
+    typeof window !== 'undefined' && window.location.hostname.endsWith('nasa.org.cn');
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const currentEpoch = EPOCHS[epochIndex];
@@ -484,14 +486,16 @@ export default function App() {
             </span>
             <span className="md:hidden">ⓘ 历史示意 · 非标准地图声明</span>
           </button>
-          <a
-            href="https://beian.miit.gov.cn/"
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-md border border-[#8b6c48]/20 bg-[#faf6ec]/82 px-2 py-0.5 text-[10px] text-[#6d5b47] backdrop-blur-xs transition hover:border-[#8b6c48]/45 hover:text-[#2c241b]"
-          >
-            豫ICP备16006678号
-          </a>
+          {showIcpFiling && (
+            <a
+              href="https://beian.miit.gov.cn/"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-md border border-[#8b6c48]/20 bg-[#faf6ec]/82 px-2 py-0.5 text-[10px] text-[#6d5b47] backdrop-blur-xs transition hover:border-[#8b6c48]/45 hover:text-[#2c241b]"
+            >
+              豫ICP备16006678号
+            </a>
+          )}
         </div>
       </div>
 
@@ -523,6 +527,7 @@ export default function App() {
 
       <DisclaimerModal
         open={disclaimerOpen}
+        showIcpFiling={showIcpFiling}
         onClose={() => setDisclaimerOpen(false)}
       />
 
