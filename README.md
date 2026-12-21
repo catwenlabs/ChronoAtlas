@@ -1,6 +1,6 @@
-# 舆图纪年 · 中国与世界历史朝代地图
+# ChronoAtlas · 舆图纪年
 
-一款以**中国历代王朝演变为核心主轴**、兼具同期世界帝国横向对照的交互式历史地图 Web 应用（基于 Vite + React + TypeScript + Tailwind CSS + MapLibre GL JS）。
+一款面向全球视野、以历代王朝与文明演变为核心主轴的交互式世界历史地图 Web 应用（基于 Vite + React + TypeScript + Tailwind CSS + MapLibre GL JS）。
 
 ## 核心特性
 
