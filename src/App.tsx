@@ -21,6 +21,7 @@ import { LayerControl } from './components/LayerControl';
 import { SearchBar } from './components/SearchBar';
 import { DetailDrawer } from './components/DetailDrawer';
 import { FeedbackModal } from './components/FeedbackModal';
+import { DisclaimerModal } from './components/DisclaimerModal';
 import { FigureJourneyPanel } from './components/FigureJourneyPanel';
 import { CompareView } from './components/CompareView';
 
@@ -140,6 +141,7 @@ export default function App() {
     seq: number;
   } | null>(initial.initialFly);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [disclaimerOpen, setDisclaimerOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const currentEpoch = EPOCHS[epochIndex];
@@ -458,9 +460,9 @@ export default function App() {
         onOpenFeedback={() => setFeedbackOpen(true)}
       />
 
-      {/* Top-left compact map legend + academic disclaimer (below SearchBar, zero overlap with TimelineBar) */}
-      <div className="pointer-events-none fixed left-3 top-[66px] z-10 hidden flex-col items-start gap-1 font-sans-ui sm:left-5 sm:top-[70px] md:flex">
-        <div className="flex items-center gap-2.5 rounded-lg border border-[#8b6c48]/25 bg-[#faf6ec]/88 px-2.5 py-1 text-[10px] text-[#4a3a28] shadow-xs backdrop-blur-sm">
+      {/* Top-left compact map legend + clickable academic disclaimer */}
+      <div className="pointer-events-none fixed left-3 top-[66px] z-10 flex flex-col items-start gap-1 font-sans-ui sm:left-5 sm:top-[70px]">
+        <div className="hidden items-center gap-2.5 rounded-lg border border-[#8b6c48]/25 bg-[#faf6ec]/88 px-2.5 py-1 text-[10px] text-[#4a3a28] shadow-xs backdrop-blur-sm md:flex">
           <span>🏛️ 古都</span>
           <span>⚔️ 战役</span>
           <span>👑 政治</span>
@@ -471,8 +473,25 @@ export default function App() {
             古道/航线
           </span>
         </div>
-        <div className="rounded-md bg-[#faf6ec]/75 px-2 py-0.5 text-[10px] text-[#6d5b47] backdrop-blur-xs">
-          历史政权疆域示意 · 仅作历史研究展示，不代表现代国界
+        <div className="pointer-events-auto flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setDisclaimerOpen(true)}
+            className="rounded-md border border-[#8b6c48]/20 bg-[#faf6ec]/82 px-2 py-0.5 text-[10px] text-[#6d5b47] backdrop-blur-xs transition hover:border-[#8b6c48]/45 hover:text-[#2c241b]"
+          >
+            <span className="hidden md:inline">
+              历史政权疆域示意 · 非标准测绘地图，不代表现代国界 · ⓘ 免责与数据声明
+            </span>
+            <span className="md:hidden">ⓘ 历史示意 · 非标准地图声明</span>
+          </button>
+          <a
+            href="https://beian.miit.gov.cn/"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-md border border-[#8b6c48]/20 bg-[#faf6ec]/82 px-2 py-0.5 text-[10px] text-[#6d5b47] backdrop-blur-xs transition hover:border-[#8b6c48]/45 hover:text-[#2c241b]"
+          >
+            豫ICP备16006678号
+          </a>
         </div>
       </div>
 
@@ -500,6 +519,11 @@ export default function App() {
         epoch={currentEpoch}
         selected={selected}
         onClose={() => setFeedbackOpen(false)}
+      />
+
+      <DisclaimerModal
+        open={disclaimerOpen}
+        onClose={() => setDisclaimerOpen(false)}
       />
 
       {compareOpen && (

@@ -15,6 +15,7 @@ import { HistoricalAdminRegion, HistoricalCity } from '../data/places';
 import { HistoricalWaterway } from '../data/historicalRivers';
 import { SubdivisionLine } from '../data/subdivisions';
 import { HistoricalFigure } from '../data/figures';
+import { assetUrl } from '../utils/assetUrl';
 
 interface HistoryMapProps {
   epoch: Epoch;
@@ -169,15 +170,15 @@ export function HistoryMap({
         sources: {
           land: {
             type: 'geojson',
-            data: '/data/ne_50m_land.geojson',
+            data: assetUrl('/data/ne_50m_land.geojson'),
           },
           lakes: {
             type: 'geojson',
-            data: '/data/ne_50m_lakes.geojson',
+            data: assetUrl('/data/ne_50m_lakes.geojson'),
           },
           rivers: {
             type: 'geojson',
-            data: '/data/ne_50m_rivers.geojson',
+            data: assetUrl('/data/ne_50m_rivers.geojson'),
           },
           graticule: {
             type: 'geojson',
@@ -603,7 +604,7 @@ export function HistoryMap({
       try {
         let raw = borderCacheRef.current.get(epoch.borderFile);
         if (!raw) {
-          const resp = await fetch(epoch.borderFile);
+          const resp = await fetch(assetUrl(epoch.borderFile));
           raw = (await resp.json()) as GeoJSONCollection;
           borderCacheRef.current.set(epoch.borderFile, raw);
         }

@@ -6,11 +6,14 @@
 
 面向全球视野的历代王朝与文明演变交互式历史地图，无现代国界的复古羊皮纸底图，支持 2D 平面与 3D 地球一键切换。
 
+[![CI/CD](https://github.com/catwenlabs/ChronoAtlas/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/catwenlabs/ChronoAtlas/actions/workflows/ci-cd.yml)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![MapLibre GL](https://img.shields.io/badge/MapLibre_GL-5-396CB2?logo=maplibre&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+
+🌐 **在线体验**：[chronoatlas.nasa.org.cn](https://chronoatlas.nasa.org.cn) · [GitHub Pages](https://catwenlabs.github.io/ChronoAtlas/)
 
 </div>
 

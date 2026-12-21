@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl';
 import { Columns2, X } from 'lucide-react';
 import { Epoch, ThemeMode } from '../types/history';
 import { resolvePolity } from '../data/polities';
+import { assetUrl } from '../utils/assetUrl';
 
 interface CompareViewProps {
   epochs: Epoch[];
@@ -17,8 +18,8 @@ function buildCompareStyle(theme: ThemeMode): maplibregl.StyleSpecification {
   return {
     version: 8,
     sources: {
-      land: { type: 'geojson', data: '/data/ne_50m_land.geojson' },
-      rivers: { type: 'geojson', data: '/data/ne_50m_rivers.geojson' },
+      land: { type: 'geojson', data: assetUrl('/data/ne_50m_land.geojson') },
+      rivers: { type: 'geojson', data: assetUrl('/data/ne_50m_rivers.geojson') },
       borders: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },
     layers: [
@@ -68,7 +69,7 @@ function buildCompareStyle(theme: ThemeMode): maplibregl.StyleSpecification {
 }
 
 async function fetchEnrichedBorders(url: string, epochYear: number) {
-  const resp = await fetch(url);
+  const resp = await fetch(assetUrl(url));
   const raw = await resp.json();
   return {
     type: 'FeatureCollection' as const,
