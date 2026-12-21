@@ -93,7 +93,7 @@ export function TimelineBar({
 
         {/* Interactive Dynasty Timeline Track */}
         <div className="relative overflow-x-auto pb-1 pt-1">
-          <div className="relative min-w-[900px]">
+          <div className="relative min-w-[1040px]">
             {/* Base track line: passes dead-center through the h-5 (20px) dot row and connects first-dot center to last-dot center */}
             <div
               className="pointer-events-none absolute top-[9px] h-[2px] rounded-full bg-[#d8cbb4]"

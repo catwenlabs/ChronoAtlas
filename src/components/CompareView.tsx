@@ -67,7 +67,7 @@ function buildCompareStyle(theme: ThemeMode): maplibregl.StyleSpecification {
   };
 }
 
-async function fetchEnrichedBorders(url: string) {
+async function fetchEnrichedBorders(url: string, epochYear: number) {
   const resp = await fetch(url);
   const raw = await resp.json();
   return {
@@ -75,7 +75,7 @@ async function fetchEnrichedBorders(url: string) {
     features: (raw.features || []).map(
       (ft: { type: 'Feature'; properties?: Record<string, unknown>; geometry: unknown }) => {
         const rawName = String(ft.properties?.NAME || '');
-        const resolved = resolvePolity(rawName);
+        const resolved = resolvePolity(rawName, epochYear);
         return {
           ...ft,
           properties: {
@@ -166,7 +166,7 @@ export function CompareView({
   useEffect(() => {
     if (!ready || !leftMapRef.current) return;
     let cancelled = false;
-    fetchEnrichedBorders(epochs[leftIdx].borderFile).then((data) => {
+    fetchEnrichedBorders(epochs[leftIdx].borderFile, epochs[leftIdx].year).then((data) => {
       if (cancelled) return;
       const src = leftMapRef.current?.getSource('borders') as maplibregl.GeoJSONSource | undefined;
       src?.setData(data as unknown as GeoJSON.FeatureCollection);
@@ -179,7 +179,7 @@ export function CompareView({
   useEffect(() => {
     if (!ready || !rightMapRef.current) return;
     let cancelled = false;
-    fetchEnrichedBorders(epochs[rightIdx].borderFile).then((data) => {
+    fetchEnrichedBorders(epochs[rightIdx].borderFile, epochs[rightIdx].year).then((data) => {
       if (cancelled) return;
       const src = rightMapRef.current?.getSource('borders') as maplibregl.GeoJSONSource | undefined;
       src?.setData(data as unknown as GeoJSON.FeatureCollection);

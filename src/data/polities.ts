@@ -43,6 +43,48 @@ export const POLITIES: Polity[] = [
     sources: [{ title: '《史记》《汉书》' }, { title: '《中国历史地图集》第二册' }],
   },
   {
+    id: 'cao_wei',
+    matchNames: ['Cao Wei'],
+    nameZh: '曹魏',
+    nameEn: 'Cao Wei',
+    region: 'china',
+    color: '#9b2c2c',
+    startYear: 220,
+    endYear: 265,
+    capital: { name: '洛阳', coords: [112.45, 34.62] },
+    summary: '曹丕代汉称帝建立曹魏，据有北方中原、河西与辽东，实行屯田与九品中正制，是三国中国力最强的政权。',
+    tags: ['三国鼎立', '中原核心', '屯田制'],
+    sources: [{ title: '《三国志·魏书》' }, { title: '《中国历史地图集》第三册·三国' }],
+  },
+  {
+    id: 'shu_han',
+    matchNames: ['Shu Han'],
+    nameZh: '蜀汉',
+    nameEn: 'Shu Han',
+    region: 'china',
+    color: '#2f855a',
+    startYear: 221,
+    endYear: 263,
+    capital: { name: '成都', coords: [104.06, 30.67] },
+    summary: '刘备承汉统于成都称帝，诸葛亮治蜀兴农织锦、平定南中并多次北伐，以巴蜀一隅抗衡中原。',
+    tags: ['三国鼎立', '诸葛亮北伐', '天府之国'],
+    sources: [{ title: '《三国志·蜀书》' }, { title: '《中国历史地图集》第三册·三国' }],
+  },
+  {
+    id: 'eastern_wu',
+    matchNames: ['Eastern Wu'],
+    nameZh: '东吴',
+    nameEn: 'Eastern Wu',
+    region: 'china',
+    color: '#2b6cb0',
+    startYear: 229,
+    endYear: 280,
+    capital: { name: '建业（南京）', coords: [118.79, 32.06] },
+    summary: '孙权据长江天险定都建业，统辖江东、荆州与交州，大力开发江南并派卫温船队抵达夷洲（台湾）。',
+    tags: ['三国鼎立', '江南开发', '海上交通'],
+    sources: [{ title: '《三国志·吴书》' }, { title: '《中国历史地图集》第三册·三国' }],
+  },
+  {
     id: 'western_jin',
     matchNames: ['Jin', 'Western Jin'],
     nameZh: '西晋',
@@ -72,7 +114,7 @@ export const POLITIES: Polity[] = [
   {
     id: 'southern_dynasties',
     matchNames: ['Jin Empire', 'Southern Dynasties', 'Liu Song', 'Southern Qi', 'Liang'],
-    nameZh: '东晋 / 南朝',
+    nameZh: '南朝（宋 / 齐 / 梁 / 陈）',
     nameEn: 'Southern Dynasties',
     region: 'china',
     color: '#d97736',
@@ -146,6 +188,20 @@ export const POLITIES: Polity[] = [
     capital: { name: '上京临潢府', coords: [119.38, 43.97] },
     summary: '契丹耶律阿保机建立的北方政权，推行南北面官制，与北宋签订澶渊之盟维持百年和平。',
     tags: ['南北面官', '澶渊之盟'],
+  },
+  {
+    id: 'jin_jurchen',
+    matchNames: ['Jin Dynasty (Jurchen)', 'Jurchen Jin'],
+    nameZh: '金朝（大金）',
+    nameEn: 'Jin Dynasty (Jurchen)',
+    region: 'china',
+    color: '#b7791f',
+    startYear: 1115,
+    endYear: 1234,
+    capital: { name: '中都（北京）/ 汴京', coords: [116.36, 39.89] },
+    summary: '女真完颜阿骨打建国，灭辽破北宋后定都中都（今北京），与南宋以淮河大散关为界南北对峙百余年。',
+    tags: ['宋金对峙', '金中都', '女真'],
+    sources: [{ title: '《金史》' }, { title: '《中国历史地图集》第六册·金时期' }],
   },
   {
     id: 'western_xia',
@@ -574,7 +630,15 @@ for (const p of POLITIES) {
   MATCH_LOOKUP.set(p.nameEn.toLowerCase(), p);
 }
 
-export function resolvePolity(rawName?: string): {
+const ID_LOOKUP = new Map<string, Polity>();
+for (const p of POLITIES) {
+  ID_LOOKUP.set(p.id, p);
+}
+
+export function resolvePolity(
+  rawName?: string,
+  epochYear?: number
+): {
   polity: Polity | null;
   nameZh: string;
   color: string;
@@ -584,6 +648,23 @@ export function resolvePolity(rawName?: string): {
     return { polity: null, nameZh: '', color: '#a89a84', isChina: false };
   }
   const key = rawName.trim().toLowerCase();
+
+  // Year-aware historical accuracy overrides for upstream dataset mislabelings
+  if (epochYear !== undefined) {
+    if (epochYear >= 1127 && epochYear <= 1234 && key === 'liao') {
+      const jin = ID_LOOKUP.get('jin_jurchen')!;
+      return { polity: jin, nameZh: jin.nameZh, color: jin.color, isChina: true };
+    }
+    if (epochYear >= 1127 && epochYear <= 1279 && key === 'song empire') {
+      const sSong = ID_LOOKUP.get('southern_song')!;
+      return { polity: sSong, nameZh: sSong.nameZh, color: sSong.color, isChina: true };
+    }
+    if (epochYear >= 420 && epochYear <= 589 && key === 'jin empire') {
+      const south = ID_LOOKUP.get('southern_dynasties')!;
+      return { polity: south, nameZh: south.nameZh, color: south.color, isChina: true };
+    }
+  }
+
   const exact = MATCH_LOOKUP.get(key);
   if (exact) {
     return {

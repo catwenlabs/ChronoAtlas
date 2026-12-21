@@ -150,6 +150,8 @@ export function HistoryMap({
   onSelectRouteRef.current = onSelectRoute;
   const routesRef = useRef(routes);
   routesRef.current = routes;
+  const epochYearRef = useRef(epoch.year);
+  epochYearRef.current = epoch.year;
 
   // 1. Initialize MapLibre with self-contained vintage parchment basemap (zero modern borders!)
   useEffect(() => {
@@ -472,7 +474,7 @@ export function HistoryMap({
       const feat = e.features?.[0];
       if (!feat?.properties) return;
       const rawName = String(feat.properties.NAME || '');
-      const resolved = resolvePolity(rawName);
+      const resolved = resolvePolity(rawName, epochYearRef.current);
       const polityObj: Polity = resolved.polity ?? {
         id: `raw_${rawName.toLowerCase().replace(/\s+/g, '_')}`,
         matchNames: [rawName],
@@ -615,7 +617,7 @@ export function HistoryMap({
 
         const enrichedFeatures = raw.features.map((ft) => {
           const rawName = String(ft.properties?.NAME || '');
-          const resolved = resolvePolity(rawName);
+          const resolved = resolvePolity(rawName, epoch.year);
           if (resolved.nameZh && (resolved.isChina || resolved.polity)) {
             const centerInfo = computeLabelCenter(ft.geometry);
             if (centerInfo && centerInfo.area > 3) {

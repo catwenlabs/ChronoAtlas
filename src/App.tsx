@@ -74,7 +74,7 @@ function readInitialUrlState(): {
   const eventId = params.get('event');
   const routeId = params.get('route');
 
-  let epochIndex = 4; // Default: 公元元年（西汉盛世）
+  let epochIndex = 5; // Default: 公元元年（西汉盛世）
   if (yearParam !== null && !Number.isNaN(Number(yearParam))) {
     const yr = Number(yearParam);
     const exactIdx = EPOCHS.findIndex((e) => e.year === yr);
@@ -506,7 +506,7 @@ export default function App() {
         <CompareView
           epochs={EPOCHS}
           initialLeftIndex={epochIndex}
-          initialRightIndex={epochIndex === 16 ? 4 : 16}
+          initialRightIndex={epochIndex === 18 ? 5 : 18}
           theme={theme}
           onClose={() => setCompareOpen(false)}
         />
